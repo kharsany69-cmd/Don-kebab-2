@@ -381,14 +381,17 @@ function readLocalStaffStatus(){try{return JSON.parse(localStorage.getItem(staff
 let staffOrderStatus=readLocalStaffStatus();
 async function setStaffOrderStatus(orderId,prepared){
  const key=dk(orderId),entry={orderId:key,prepared:!!prepared,updatedAt:new Date().toISOString()};
- if(sb){
-  const id=key+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);
-  const r=await sb.from('docs').insert([{col:'orderstatus',id,data:entry}]);
-  if(r.error){toast('Could not update order status. Please try again.');return}
- }else{
-  staffOrderStatus[key]=entry;try{localStorage.setItem(staffStatusKey,JSON.stringify(staffOrderStatus))}catch(e){}
- }
+ staffOrderStatus[key]=entry;
+ try{localStorage.setItem(staffStatusKey,JSON.stringify(staffOrderStatus))}catch(e){}
  await loadSOrders();
+ if(sb){
+  try{
+   const id=key+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);
+   const r=await sb.from('docs').insert([{col:'orderstatus',id,data:entry}]);
+   if(r.error){toast('Status saved on this device, but could not sync. Database: '+(r.error.message||'permission denied'));return}
+   toast(prepared?'Order marked prepared.':'Order moved back to pending.');
+  }catch(e){toast('Status saved on this device, but sync failed.');}
+ }else toast(prepared?'Order marked prepared.':'Order moved back to pending.');
 }
 async function loadSOrders(){
  const el=$('solist');if(!el)return;
@@ -397,8 +400,10 @@ async function loadSOrders(){
   if(!ready){$('socount').textContent='Connecting…';return}
   const r=await sb.rpc('staff_orders',{since});if(r.error){$('socount').textContent='Cannot load orders right now.';return}
   rows=(r.data||[]).map(o=>({id:dk(o.id),number:Number(o.number)||0,date:o.date||'',time:o.time||'',type:o.type||'',note:o.note||'',items:o.items||[]}));
+  const localStatus=readLocalStaffStatus();
+  staffOrderStatus={...localStatus};
   const st=await sb.from('docs').select('id,data').eq('col','orderstatus');
-  if(!st.error){staffOrderStatus={};(st.data||[]).forEach(x=>{const v=x.data||{};const k=dk(v.orderId||'');if(!k)return;const old=staffOrderStatus[k];if(!old||String(v.updatedAt||'')>String(old.updatedAt||''))staffOrderStatus[k]=v})}
+  if(!st.error){(st.data||[]).forEach(x=>{const v=x.data||{};const k=dk(v.orderId||'');if(!k)return;const old=staffOrderStatus[k];if(!old||String(v.updatedAt||'')>String(old.updatedAt||''))staffOrderStatus[k]=v})}
  }else{
   staffOrderStatus=readLocalStaffStatus();
  }
