@@ -1,7 +1,7 @@
 {
   "id": "./shop1.html",
-  "name": "Don Kebab · Shop 1",
-  "short_name": "Don Kebab 1",
+  "name": "Don Kebab Colon",
+  "short_name": "Don Kebab Colon",
   "start_url": "./shop1.html",
   "scope": "./",
   "display": "standalone",
