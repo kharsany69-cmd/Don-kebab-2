@@ -59,7 +59,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 6px
 .pill{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--soft);border:1px solid var(--line);margin-left:4px}
 .ord{padding:12px 0;border-bottom:1px solid var(--line);display:grid;gap:6px}
 /* Clear staff order queue */
-#sorders .card{padding:16px}#sorders .bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#socount{font-weight:700;margin:12px 0;color:var(--mut)}.staff-order{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:12px;padding:14px;margin:12px 0;display:grid;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,.045)}.staff-order.prepared{border-left-color:var(--ok);opacity:.78}.staff-order-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.staff-order-no{font-size:20px;font-weight:800;letter-spacing:-.02em}.staff-order-meta{font-size:12px;color:var(--mut)}.staff-order-items{display:grid;gap:5px}.staff-order-item{font-size:16px;font-weight:700;padding:5px 0;border-bottom:1px dashed var(--line)}.staff-order-item:last-child{border:0}.staff-order-note{background:var(--soft);padding:8px 10px;border-radius:8px;font-size:13px}.staff-order-action{justify-self:stretch;min-height:44px;background:var(--soft);border:1px solid var(--line);font-weight:800}.staff-order.prepared .staff-order-action{background:var(--ok);color:#fff;border-color:var(--ok)}.staff-status{font-size:12px;font-weight:800;padding:5px 9px;border-radius:20px;background:#fff2d8;color:#805300}.staff-order.prepared .staff-status{background:#e2f5eb;color:#17633e}@media(prefers-color-scheme:dark){.staff-status{background:#493817;color:#ffd98a}.staff-order.prepared .staff-status{background:#173c2a;color:#8de0b1}}
+#sorders .card{padding:16px}#sorders .bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#socount{font-weight:700;margin:12px 0;color:var(--mut)}.staff-order{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:12px;padding:14px;margin:12px 0;display:grid;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,.045)}.staff-order.ready{border-left-color:var(--ok);opacity:.9}.staff-order.preparing{border-left-color:#e6a23c}.staff-order.waiting{border-left-color:var(--acc)}.staff-order-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.staff-order-no{font-size:20px;font-weight:800;letter-spacing:-.02em}.staff-order-meta{font-size:12px;color:var(--mut)}.staff-order-items{display:grid;gap:5px}.staff-order-item{font-size:16px;font-weight:700;padding:5px 0;border-bottom:1px dashed var(--line)}.staff-order-item:last-child{border:0}.staff-order-note{background:var(--soft);padding:8px 10px;border-radius:8px;font-size:13px}.staff-order-action{justify-self:stretch;min-height:44px;background:var(--soft);border:1px solid var(--line);font-weight:800}.staff-order.ready .staff-order-action{background:var(--ok);color:#fff;border-color:var(--ok)}.staff-order.preparing .staff-order-action{background:#e6a23c;color:#171717;border-color:#e6a23c}.staff-status{font-size:12px;font-weight:800;padding:5px 9px;border-radius:20px;background:#fff2d8;color:#805300}.staff-order.ready .staff-status{background:#e2f5eb;color:#17633e}.staff-order.preparing .staff-status{background:#fff0d5;color:#805300}@media(prefers-color-scheme:dark){.staff-status{background:#493817;color:#ffd98a}.staff-order.ready .staff-status{background:#173c2a;color:#8de0b1}.staff-order.preparing .staff-status{background:#493817;color:#ffd98a}}
 .empty{color:var(--mut);text-align:center;padding:18px 0;margin:0}
 .chart{display:flex;align-items:flex-end;gap:4px;height:170px}.col{flex:1;height:100%;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
 .col i{width:100%;max-width:34px;min-height:2px;background:var(--bar);border-radius:4px 4px 0 0}.col small{font-size:10px;margin-top:4px}
@@ -225,7 +225,7 @@ input,select{min-height:44px}
 <div class="row" style="margin-top:10px"><input id="sin" placeholder="Item name"><input id="siu" placeholder="Unit (kg, units)" style="max-width:140px"><button class="p" id="sadd">Add</button></div>
 <div class="row" style="margin-top:8px"><button class="g" id="sfrom">Add from products</button></div></div></div></div></section>
 
-<section id="sorders"><div class="card"><div class="bar"><select id="sod" style="flex:0 1 170px" aria-label="Days"><option value="0">Today</option><option value="1">Today and yesterday</option></select><button class="g" id="srefresh">Refresh</button></div><p class="mut" id="socount"></p><div id="solist"></div></div></section>
+<section id="sorders"><div class="card"><div class="bar"><select id="sod" style="flex:0 1 170px" aria-label="Days"><option value="0">Today</option><option value="1">Today and yesterday</option></select><button class="g" id="srefresh">Refresh</button><button class="g" id="salerts">Enable alerts</button></div><p class="mut" id="socount"></p><div id="solist"></div></div></section>
 
 <section id="orders"><div class="card"><div class="bar"><input id="oq" type="search" placeholder="Search orders" aria-label="Search orders"><input id="of" type="date" style="flex:0 1 160px" aria-label="Date"><select id="op" style="flex:0 1 150px" aria-label="Payment"><option value="">All payments</option><option>Cash</option><option>Transfer</option><option>Card</option><option>Other</option></select><button class="g" id="otoday">Today</button></div><p class="mut" id="ocount"></p><div id="olist"></div></div></section>
 
@@ -377,10 +377,12 @@ $('stkitems').innerHTML=db.stockItems.map(i=>`<tr><td><b>${H(i.name)}</b><small>
 function render(){fix();applyLock();renderTop();renderDashboard();renderTicket();renderOrders();renderProducts();renderReports();renderItems();renderCash();renderStock();renderLevels();renderRecipes();renderUsed()}
 /* Staff order queue: no prices, totals or payment details */
 const staffStatusKey='kebabStaffOrderStatus_'+SHOP_ID;
+const staffSeenKey='kebabStaffSeenOrders_'+SHOP_ID;
 function readLocalStaffStatus(){try{return JSON.parse(localStorage.getItem(staffStatusKey)||'{}')}catch(e){return {}}}
-let staffOrderStatus=readLocalStaffStatus();
-async function setStaffOrderStatus(orderId,prepared){
- const key=dk(orderId),entry={orderId:key,prepared:!!prepared,updatedAt:new Date().toISOString()};
+let staffOrderStatus=readLocalStaffStatus(),staffSeenOrders=null;
+function statusFor(id){const v=staffOrderStatus[dk(id)];return v?.status||(v?.prepared?'ready':'waiting')}
+async function setStaffOrderStatus(orderId,nextStatus){
+ const key=dk(orderId),entry={orderId:key,status:nextStatus,prepared:nextStatus==='ready',updatedAt:new Date().toISOString()};
  staffOrderStatus[key]=entry;
  try{localStorage.setItem(staffStatusKey,JSON.stringify(staffOrderStatus))}catch(e){}
  await loadSOrders();
@@ -388,10 +390,31 @@ async function setStaffOrderStatus(orderId,prepared){
   try{
    const id=key+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);
    const r=await sb.from('docs').insert([{col:'orderstatus',id,data:entry}]);
-   if(r.error){toast('Status saved on this device, but could not sync. Database: '+(r.error.message||'permission denied'));return}
-   toast(prepared?'Order marked prepared.':'Order moved back to pending.');
-  }catch(e){toast('Status saved on this device, but sync failed.');}
- }else toast(prepared?'Order marked prepared.':'Order moved back to pending.');
+   if(r.error){toast('Status saved on this device only. Shared sync still needs a database permission fix.');return}
+  }catch(e){toast('Status saved on this device only. Shared sync failed.');return}
+ }
+ toast(nextStatus==='ready'?'Order marked ready.':nextStatus==='preparing'?'Order marked preparing.':'Order moved to waiting.');
+}
+function enableOrderAlerts(){
+ if(!('Notification' in window)){toast('Notifications are not supported in this browser.');return}
+ Notification.requestPermission().then(p=>{
+  if(p==='granted'){toast('New-order alerts enabled. Keep this page open to receive alerts.');}
+  else toast('Notifications are blocked. Allow them in your browser settings.');
+ });
+}
+function notifyNewOrders(rows){
+ const ids=rows.map(o=>dk(o.id));
+ if(staffSeenOrders===null){staffSeenOrders=new Set(ids);try{localStorage.setItem(staffSeenKey,JSON.stringify(ids))}catch(e){}return}
+ const fresh=rows.filter(o=>!staffSeenOrders.has(dk(o.id)));
+ fresh.forEach(o=>{
+  toast('New order #'+(o.number?p3(o.number):'')+' received');
+  if('Notification' in window&&Notification.permission==='granted'){
+   try{new Notification('New order received',{body:(o.number?'Order #'+p3(o.number)+' · ':'')+(o.items||[]).map(i=>i.qty+' × '+i.name).join(', '),tag:SHOP_ID+'-'+dk(o.id)})}catch(e){}
+  }
+  if(navigator.vibrate)try{navigator.vibrate([180,80,180])}catch(e){}
+ });
+ ids.forEach(id=>staffSeenOrders.add(id));
+ try{localStorage.setItem(staffSeenKey,JSON.stringify([...staffSeenOrders].slice(-300)))}catch(e){}
 }
 async function loadSOrders(){
  const el=$('solist');if(!el)return;
@@ -404,23 +427,24 @@ async function loadSOrders(){
   staffOrderStatus={...localStatus};
   const st=await sb.from('docs').select('id,data').eq('col','orderstatus');
   if(!st.error){(st.data||[]).forEach(x=>{const v=x.data||{};const k=dk(v.orderId||'');if(!k)return;const old=staffOrderStatus[k];if(!old||String(v.updatedAt||'')>String(old.updatedAt||''))staffOrderStatus[k]=v})}
- }else{
-  staffOrderStatus=readLocalStaffStatus();
- }
+ }else staffOrderStatus=readLocalStaffStatus();
  const have=new Set(rows.map(o=>o.id));
  db.orders.filter(o=>!o.void&&o.date>=since&&!have.has(dk(o.id))).forEach(o=>rows.push({id:dk(o.id),number:o.number||0,date:o.date||'',time:o.time||'',type:o.type||'',note:o.note||'',items:(o.items||[]).map(i=>({name:i.name,qty:i.qty,unit:i.unit}))}));
  rows.sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')));
- const pending=rows.filter(o=>!staffOrderStatus[dk(o.id)]?.prepared).length;
- $('socount').textContent=rows.length+' orders · '+pending+' still to prepare';
+ notifyNewOrders(rows);
+ const waiting=rows.filter(o=>statusFor(o.id)==='waiting').length,preparing=rows.filter(o=>statusFor(o.id)==='preparing').length,ready=rows.filter(o=>statusFor(o.id)==='ready').length;
+ $('socount').textContent=rows.length+' orders · '+waiting+' waiting · '+preparing+' preparing · '+ready+' ready';
  const makeCard=o=>{
-  const done=!!staffOrderStatus[dk(o.id)]?.prepared;
+  const st=statusFor(o.id),label=st==='ready'?'READY':st==='preparing'?'PREPARING':'WAITING';
+  const next=st==='waiting'?'preparing':st==='preparing'?'ready':'waiting';
+  const action=st==='waiting'?'Start preparing':st==='preparing'?'Mark as ready':'Move back to waiting';
   const items=(o.items||[]).map(i=>'<div class="staff-order-item">'+H(i.qty)+' × '+H(i.name)+'</div>').join('')||'<div class="mut">No items listed</div>';
-  return '<article class="staff-order'+(done?' prepared':'')+'"><div class="staff-order-head"><div><div class="staff-order-no">'+(o.number?'Order #'+p3(o.number):'Order')+'</div><div class="staff-order-meta">'+H(o.date)+' · '+H(o.time)+(o.type?' · '+H(o.type):'')+'</div></div><span class="staff-status">'+(done?'PREPARED':'TO PREPARE')+'</span></div><div class="staff-order-items">'+items+'</div>'+(o.note?'<div class="staff-order-note"><b>Note:</b> '+H(o.note)+'</div>':'')+'<button class="staff-order-action" data-order-status="'+H(o.id)+'" data-prepared="'+(done?'true':'false')+'">'+(done?'Mark as not prepared':'Mark as prepared ✓')+'</button></article>';
+  return '<article class="staff-order '+st+'"><div class="staff-order-head"><div><div class="staff-order-no">'+(o.number?'Order #'+p3(o.number):'Order')+'</div><div class="staff-order-meta">'+H(o.date)+' · '+H(o.time)+(o.type?' · '+H(o.type):'')+'</div></div><span class="staff-status">'+label+'</span></div><div class="staff-order-items">'+items+'</div>'+(o.note?'<div class="staff-order-note"><b>Note:</b> '+H(o.note)+'</div>':'')+'<button class="staff-order-action" data-order-status="'+H(o.id)+'" data-next-status="'+next+'">'+action+'</button></article>';
  };
  el.innerHTML=rows.length?rows.slice(0,150).map(makeCard).join(''):'<p class="empty">No orders yet.</p>';
- el.querySelectorAll('[data-order-status]').forEach(btn=>btn.addEventListener('click',()=>setStaffOrderStatus(btn.dataset.orderStatus,btn.dataset.prepared!=='true')));
+ el.querySelectorAll('[data-order-status]').forEach(btn=>btn.addEventListener('click',()=>setStaffOrderStatus(btn.dataset.orderStatus,btn.dataset.nextStatus)));
 }
-setTimeout(()=>{const a=$('srefresh'),b=$('sod');if(a)a.onclick=loadSOrders;if(b)b.onchange=loadSOrders;setInterval(()=>{const s=$('sorders');if(s&&s.classList.contains('on')&&!document.hidden)loadSOrders()},30000)},0);
+setTimeout(()=>{const a=$('srefresh'),b=$('sod'),c=$('salerts');if(a)a.onclick=loadSOrders;if(b)b.onchange=loadSOrders;if(c)c.onclick=enableOrderAlerts;setInterval(()=>{const s=$('sorders');if(s&&s.classList.contains('on')&&!document.hidden)loadSOrders()},15000)},0);
 function tab(n){$('kpis').hidden=n==='dashboard';document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('on',s.id===n));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===n));if(n==='data')$('sn').value=db.settings.name||'';if(n==='cash')loadCash();if(n==='sorders')loadSOrders();scrollTo(0,0)}
 function clearForm(){['pid','pn','pp','pk','pu','pc','pb','pe'].forEach(k=>$(k).value='');$('ft').textContent='Add a product'}
 function saveProduct(){const name=$('pn').value.trim(),price=Number($('pp').value),unit=$('pu').value.trim()||'units',cat=$('pc').value.trim()||'Other',base=$('pb').value.trim(),per=Math.max(1,Math.round(Number($('pe').value)||1)),ck=$('pk').value.trim(),cost=ck===''?null:Number(ck),id=$('pid').value;if(!name||$('pp').value===''||!(price>=0))return toast('Enter a product name and a valid price.');if(cost!==null&&!(cost>=0))return toast('Enter a valid cost or leave it blank.');
