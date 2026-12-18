@@ -343,7 +343,7 @@ const ks=Object.keys(b).sort(),mx=Math.max(1,...Object.values(b));$('chart').inn
 const ag={};rows.forEach(o=>o.items.forEach(i=>{const a=ag[i.name]??={q:0,t:0,p:0,c:0};a.q+=Number(i.qty);a.t+=i.total;if(i.cost!=null){a.c++;a.p+=i.total*fac(o)-Number(i.qty)*Number(i.cost)}}));const top=Object.entries(ag).sort((a,b)=>b[1].t-a[1].t),tm=Math.max(1,...top.map(x=>x[1].t));
 $('rtop').innerHTML=top.map(([n,x])=>`<tr><td><b>${H(n)}</b><div class="meter"><i style="width:${x.t/tm*100}%"></i></div></td><td>${fmt(x.q)}</td><td>${money(x.t)}</td><td>${x.c?money(x.p):'–'}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">Nothing sold in this period.</td></tr>';
 const py={};rows.forEach(o=>{const k=o.payment||'Other';py[k]=(py[k]||0)+o.total});
-$('rpay').innerHTML=Object.entries(py).sort((a,b)=>b[1]-a[1]).map(([n,x])=>`<div class="ord"><div class="between"><span>${H(n)} <small style="display:inline">${rev?Math.round(x/rev*100):0}%</small></span><b>${money(x)}</b></div></div>`).join('')||'<p class="empty">No payments in this period.</p>'}
+$('rpay').innerHTML=Object.entries(py).sort((a,b)=>b[1]-a[1]).map(([n,x])=>`<div class="ord"><div class="between"><span>${H(n)} <small style="display:inline">${rev?Math.round(x/rev*100):0}%</small></span><b>${money(x)}</b></div></div>`).join('')||'<p class="empty">No payments in this period.</p>';
 renderPerformance(rows);
 }
 
@@ -521,7 +521,7 @@ addEventListener('online',()=>save());document.addEventListener('visibilitychang
 async function fetchAll(){let out=[],f=0;for(;;){const r=await sb.from('docs').select('col,id,data').order('col').order('id').range(f,f+999);if(r.error)return null;out=out.concat(r.data);if(r.data.length<1000)return out;f+=1000}}
 const redraw=()=>{const a=document.activeElement;if(a&&(a.classList.contains('pr')||a.dataset.sk||a.dataset.rq||a.id==='rqty')){renderTop();renderTicket();renderOrders();renderReports();renderItems();renderLevels()}else render()};
 async function pull(){const rows=await fetchAll();if(!rows){$('syn').textContent='Cannot reach the database.';return}const g=c=>rows.filter(x=>x.col===c).map(x=>x.data);
-db.products=g('products');db.stockItems=g('stockitems');db.counts=g('stockcounts');if(role==='manager'){db.orders=g('orders');db.sales=g('sales');db.closings=g('closings')}db.settings=g('settings')[0]||{};fix();synced={};const f=flat();for(const k in f)synced[k]=JSON.stringify(f[k]);ready=true;$('syn').textContent='Connected';restoreBox();redraw()}
+db.products=g('products');db.stockItems=g('stockitems');db.counts=g('stockcounts');if(role==='manager'){db.orders=g('orders');db.sales=g('sales');db.closings=g('closings')}db.settings=g('settings')[0]||{};fix();synced={};const f=flat();for(const k in f)synced[k]=JSON.stringify(f[k]);ready=true;$('syn').textContent='Connected';if(role==='manager')createRecoveryBackup('daily');restoreBox();redraw()}
 function applyChange(ev){const r=ev.eventType==='DELETE'?ev.old:ev.new;if(!r||!r.col)return;const{col,id}=r,k=col+'/'+id,arr=col==='products'?db.products:col==='orders'?db.orders:col==='sales'?db.sales:col==='closings'?db.closings:col==='stockitems'?db.stockItems:col==='stockcounts'?db.counts:null,i=arr?arr.findIndex(x=>dk(x.id)===id):-1;
 if(ev.eventType==='DELETE'){if(i>-1)arr.splice(i,1);delete synced[k]}else{const d=ev.new.data;if(arr){if(i>-1)arr[i]=d;else arr.push(d)}else if(col==='settings')db.settings=d;synced[k]=JSON.stringify(d)}redraw()}
 async function boot(){$('syn').textContent='Connecting…';const ur=await sb.auth.getUser(),u=ur.data&&ur.data.user;if(!u){if(ur.error&&[400,401,403].includes(ur.error.status))$('auth').hidden=false;else{$('syn').textContent='Cannot reach the server. Retrying…';setTimeout(boot,5000)}return}const pr=await sb.from('profiles').select('role').eq('id',u.id).maybeSingle();if(pr.error){$('syn').textContent='Cannot reach the server. Retrying…';setTimeout(boot,5000);return}authUser=u;role=pr.data&&pr.data.role==='manager'?'manager':'staff';await pull();let first=true;sb.channel('docs').on('postgres_changes',{event:'*',schema:'public',table:'docs'},applyChange).subscribe(st=>{if(st==='SUBSCRIBED'){if(first)first=false;else pull()}})}
@@ -638,8 +638,8 @@ function renderAutoBackups(){
 }
 
 /* Automatic local recovery snapshot; this is a safety net, not a replacement for cloud backups. */
-try{const k='dkAutoBackup_'+SHOP_ID;localStorage.setItem(k,JSON.stringify({savedAt:new Date().toISOString(),data:db}));createRecoveryBackup('daily')}catch(e){}
-setInterval(()=>{try{localStorage.setItem('dkAutoBackup_'+SHOP_ID,JSON.stringify({savedAt:new Date().toISOString(),data:db}));createRecoveryBackup('daily');if($('autobackups'))renderAutoBackups()}catch(e){}},300000);
+try{const k='dkAutoBackup_'+SHOP_ID;localStorage.setItem(k,JSON.stringify({savedAt:new Date().toISOString(),data:db}));if(!sb)createRecoveryBackup('daily')}catch(e){}
+setInterval(()=>{try{localStorage.setItem('dkAutoBackup_'+SHOP_ID,JSON.stringify({savedAt:new Date().toISOString(),data:db}));if(!sb||role==='manager')createRecoveryBackup('daily');if($('autobackups'))renderAutoBackups()}catch(e){}},300000);
 
 render();
 </script></body></html>
