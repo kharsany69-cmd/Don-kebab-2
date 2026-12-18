@@ -259,7 +259,7 @@ input,select{min-height:44px}
 <div class="f"><label for="cnt">Note</label><input id="cnt" placeholder="Optional"></div><button class="p" id="csave">Save count</button></div>
 <div class="card"><h2>Past counts</h2><table><thead><tr><th>Day</th><th>Should have</th><th>Counted</th><th>Difference</th></tr></thead><tbody id="chist"></tbody></table></div></div></section>
 
-<section id="data"><div class="grid2"><div class="card"><h2>Backup</h2><p class="mut">Orders are stored in this browser on this device. Download a backup regularly, and restore it on another device or after clearing browser data. Restore also accepts the CSV exported by the previous version.</p><div class="row"><button class="p" id="bj">Download backup</button><button class="g" id="bc">Export CSV</button><button class="g" id="br">Restore from file</button></div><input type="file" id="file" accept=".json,.csv" hidden></div>
+<section id="data"><div class="grid2"><div class="card"><h2>Backup</h2><p class="mut">Cloud backups are stored separately and are manager-only. A daily backup is created automatically when a manager opens this shop while online. Keep file backups as an extra safety copy.</p><div class="note"><b id="cloudBackupStatus">Checking cloud backup…</b><div id="cloudBackupList" class="mut" style="margin-top:8px">Loading backups…</div><button class="p" id="cloudBackupNow" style="margin-top:10px">Create backup now</button></div><div class="row"><button class="g" id="bj">Download file backup</button><button class="g" id="bc">Export CSV</button><button class="g" id="br">Restore from file</button></div><input type="file" id="file" accept=".json,.csv" hidden></div>
 <div class="card"><h2>Shop</h2><div class="f"><label for="sn">Shop name</label><input id="sn"></div><button class="d" id="erase">Erase all data</button></div>
 <div class="card"><h2>Install on this device</h2><p class="mut">Add Don Kebab to the home screen so it opens full screen like an app. On iPhone or iPad: tap Share, then Add to Home Screen. On Android: open the browser menu and tap Install app.</p><button class="p" id="inst" hidden>Install app</button></div>
 <div class="card"><h2>Manager code</h2><p class="mut">With a code set, staff can only take orders. Prices, discounts, revenue, order history, reports and backups need the code. Write the code down and download a backup after setting it.</p><div class="f"><label for="pin">New code (4 to 8 digits)</label><input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div><div class="row"><button class="p" id="pinsave">Save code</button><button class="g" id="pinoff">Remove code</button></div></div></div></section>
@@ -490,7 +490,7 @@ async function loadSOrders(){
  el.querySelectorAll('[data-order-status]').forEach(btn=>btn.addEventListener('click',()=>setStaffOrderStatus(btn.dataset.orderStatus,btn.dataset.nextStatus)));
 }
 setTimeout(()=>{const a=$('srefresh'),b=$('sod'),c=$('salerts');if(a)a.onclick=loadSOrders;if(b)b.onchange=loadSOrders;if(c)c.onclick=enableOrderAlerts;setInterval(()=>{const s=$('sorders');if(s&&s.classList.contains('on')&&!document.hidden)loadSOrders()},15000)},0);
-function tab(n){$('kpis').hidden=n==='dashboard';document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('on',s.id===n));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===n));if(n==='data')$('sn').value=db.settings.name||'';if(n==='cash')loadCash();if(n==='sorders')loadSOrders();scrollTo(0,0)}
+function tab(n){$('kpis').hidden=n==='dashboard';document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('on',s.id===n));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===n));if(n==='data')$('sn').value=db.settings.name||'';if(n==='cash')loadCash();if(n==='sorders')loadSOrders();if(n==='data')listCloudBackups();scrollTo(0,0)}
 function clearForm(){['pid','pn','pp','pk','pu','pc','pb','pe'].forEach(k=>$(k).value='');$('ft').textContent='Add a product'}
 function saveProduct(){const name=$('pn').value.trim(),price=Number($('pp').value),unit=$('pu').value.trim()||'units',cat=$('pc').value.trim()||'Other',base=$('pb').value.trim(),per=Math.max(1,Math.round(Number($('pe').value)||1)),ck=$('pk').value.trim(),cost=ck===''?null:Number(ck),id=$('pid').value;if(!name||$('pp').value===''||!(price>=0))return toast('Enter a product name and a valid price.');if(cost!==null&&!(cost>=0))return toast('Enter a valid cost or leave it blank.');
 if(id)Object.assign(db.products.find(p=>p.id===id),{name,price,unit,cat,base,per,cost});else db.products.push({id:'p'+Date.now().toString(36),name,price,unit,cat,base,per,cost});save();clearForm();render();toast('Product saved.')}
@@ -545,7 +545,45 @@ async function pull(){const rows=await fetchAll();if(!rows){$('syn').textContent
 db.products=g('products');db.stockItems=g('stockitems');db.counts=g('stockcounts');if(role==='manager'){db.orders=g('orders');db.sales=g('sales');db.closings=g('closings')}db.settings=g('settings')[0]||{};fix();synced={};const f=flat();for(const k in f)synced[k]=JSON.stringify(f[k]);ready=true;$('syn').textContent='Connected';restoreBox();redraw()}
 function applyChange(ev){const r=ev.eventType==='DELETE'?ev.old:ev.new;if(!r||!r.col)return;const{col,id}=r,k=col+'/'+id,arr=col==='products'?db.products:col==='orders'?db.orders:col==='sales'?db.sales:col==='closings'?db.closings:col==='stockitems'?db.stockItems:col==='stockcounts'?db.counts:null,i=arr?arr.findIndex(x=>dk(x.id)===id):-1;
 if(ev.eventType==='DELETE'){if(i>-1)arr.splice(i,1);delete synced[k]}else{const d=ev.new.data;if(arr){if(i>-1)arr[i]=d;else arr.push(d)}else if(col==='settings')db.settings=d;synced[k]=JSON.stringify(d)}redraw()}
-async function boot(){$('syn').textContent='Connecting…';const ur=await sb.auth.getUser(),u=ur.data&&ur.data.user;if(!u){if(ur.error&&[400,401,403].includes(ur.error.status))$('auth').hidden=false;else{$('syn').textContent='Cannot reach the server. Retrying…';setTimeout(boot,5000)}return}const pr=await sb.from('profiles').select('role').eq('id',u.id).maybeSingle();if(pr.error){$('syn').textContent='Cannot reach the server. Retrying…';setTimeout(boot,5000);return}authUser=u;role=pr.data&&pr.data.role==='manager'?'manager':'staff';await pull();let first=true;sb.channel('docs').on('postgres_changes',{event:'*',schema:'public',table:'docs'},applyChange).subscribe(st=>{if(st==='SUBSCRIBED'){if(first)first=false;else pull()}})}
+async function listCloudBackups(){
+ if(!sb||!ready||role!=='manager')return;
+ const el=$('cloudBackupList');if(!el)return;
+ el.textContent='Loading backups…';
+ const r=await sb.from('backups').select('id,backup_date,created_at').eq('shop_id',SHOP_ID).order('created_at',{ascending:false}).limit(30);
+ if(r.error){$('cloudBackupStatus').textContent='Cloud backups need database setup.';el.textContent='Run the backups table setup in Supabase for this shop, then reload.';return}
+ $('cloudBackupStatus').textContent='Cloud backups connected · '+r.data.length+' saved';
+ el.innerHTML=r.data.length?r.data.map(b=>'<div class="ord"><div class="between"><div><b>'+H(b.backup_date||b.id)+'</b><small>'+H(new Date(b.created_at).toLocaleString())+'</small></div><button class="g s" data-cloud-restore="'+H(b.id)+'">Restore</button></div></div>').join(''):'<p class="empty">No cloud backups yet.</p>';
+}
+async function writeCloudBackup(id){
+ if(!sb||!ready||role!=='manager')throw new Error('Manager connection required');
+ const payload=JSON.parse(JSON.stringify(db));
+ const row={shop_id:SHOP_ID,id,backup_date:today(),payload,created_by:authUser?.id||null};
+ const r=await sb.from('backups').upsert(row,{onConflict:'shop_id,id'});
+ if(r.error)throw r.error;
+ const old=await sb.from('backups').select('id').eq('shop_id',SHOP_ID).order('created_at',{ascending:false});
+ if(!old.error&&old.data.length>30){const ids=old.data.slice(30).map(x=>x.id);const del=await sb.from('backups').delete().eq('shop_id',SHOP_ID).in('id',ids);if(del.error)console.error('Backup retention cleanup failed',del.error)}
+ return row;
+}
+async function ensureDailyCloudBackup(){
+ if(!sb||!ready||role!=='manager')return;
+ const id='daily-'+today();
+ const existing=await sb.from('backups').select('id').eq('shop_id',SHOP_ID).eq('id',id).maybeSingle();
+ if(existing.error){$('cloudBackupStatus').textContent='Cloud backup setup required';return}
+ if(existing.data){$('cloudBackupStatus').textContent='Today’s cloud backup is already saved';return}
+ try{await writeCloudBackup(id);$('cloudBackupStatus').textContent='Today’s automatic cloud backup saved';await listCloudBackups()}
+ catch(e){console.error('Automatic cloud backup failed',e);$('cloudBackupStatus').textContent='Automatic backup failed · '+String(e.message||e).slice(0,100)}
+}
+async function restoreCloudBackup(id){
+ if(role!=='manager'||!sb)return;
+ const r=await sb.from('backups').select('payload').eq('shop_id',SHOP_ID).eq('id',id).maybeSingle();
+ if(r.error||!r.data||!r.data.payload){toast('Could not load that backup.');return}
+ const snap=r.data.payload;
+ if(!snap.products||!Array.isArray(snap.orders)||!snap.settings){toast('This backup is incomplete and cannot be restored.');return}
+ modal('<h3>Restore cloud backup?</h3><p>This replaces the current shop data with the selected backup. Download a file backup first if you want an extra safety copy.</p>',[['Cancel','g'],['Restore backup','d',()=>{db=snap;fix();save();render();toast('Backup restored. Syncing to the cloud…');setTimeout(listCloudBackups,1500)}]]);
+}
+$('cloudBackupNow').onclick=async()=>{if(role!=='manager'||!ready)return toast('Manager access and an internet connection are required.');const b=$('cloudBackupNow');b.disabled=true;try{await writeCloudBackup('manual-'+new Date().toISOString().replace(/[:.]/g,'-'));toast('Cloud backup saved.');await listCloudBackups()}catch(e){console.error('Manual cloud backup failed',e);toast('Cloud backup failed. Check Supabase setup.')}finally{b.disabled=false}};
+$('cloudBackupList').addEventListener('click',e=>{const b=e.target.closest('[data-cloud-restore]');if(b)restoreCloudBackup(b.dataset.cloudRestore)});
+async function boot(){$('syn').textContent='Connecting…';const ur=await sb.auth.getUser(),u=ur.data&&ur.data.user;if(!u){if(ur.error&&[400,401,403].includes(ur.error.status))$('auth').hidden=false;else{$('syn').textContent='Cannot reach the server. Retrying…';setTimeout(boot,5000)}return}const pr=await sb.from('profiles').select('role').eq('id',u.id).maybeSingle();if(pr.error){$('syn').textContent='Cannot reach the server. Retrying…';setTimeout(boot,5000);return}authUser=u;role=pr.data&&pr.data.role==='manager'?'manager':'staff';await pull();if(role==='manager'&&ready)await ensureDailyCloudBackup();let first=true;sb.channel('docs').on('postgres_changes',{event:'*',schema:'public',table:'docs'},applyChange).subscribe(st=>{if(st==='SUBSCRIBED'){if(first)first=false;else pull()}})}
 $('login').onclick=async()=>{const r=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(r.error){$('aerr').textContent='Wrong email or password.';return}$('aerr').textContent='';$('auth').hidden=true;boot()};
 $('pw').onkeydown=e=>{if(e.key==='Enter')$('login').click()};
 (async()=>{if(!sb){if(SB_URL){$('auth').innerHTML=cfgOk?'<div class="mbox"><h3>No connection</h3><p class="mut">The app could not load. Check your internet and reload.</p><button class="p" onclick="location.reload()">Reload</button></div>':'<div class="mbox"><h3>Shop not set up</h3><p class="mut">This shop is not connected to its database yet. Add its database details in the shop settings at the top of this file.</p></div>';$('auth').hidden=false}return}db.orders=[];db.sales=[];const r=await sb.auth.getSession();if(r.data.session)boot();else $('auth').hidden=false})();
