@@ -92,6 +92,25 @@ th,td{padding:12px 10px}tbody tr:hover{background:var(--soft)}
 #olist{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));column-gap:36px}
 .chart{height:240px;gap:6px}.col i{max-width:52px}.col small{font-size:11px}
 .mbox{width:min(460px,100%)}
+/* Polished completed-order receipt */
+.rc{display:grid;gap:14px}
+.rc-head{text-align:center;padding:8px 0 14px;border-bottom:1px dashed var(--line)}
+.rc-check{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;margin:0 auto 10px;background:#e8f6ed;color:#16834a;font-size:27px;font-weight:800}
+.rc-head h3{font-size:22px;margin:0 0 4px}
+.rc-status{font-size:13px;color:var(--ok);font-weight:700}
+.rc-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rc-meta>div{background:var(--soft);border-radius:10px;padding:10px}
+.rc-meta small,.rc-line small{display:block;color:var(--mut);font-size:11px}
+.rc-meta b{display:block;font-size:13px;margin-top:3px}
+.rc-items{display:grid;gap:9px}
+.rc-line{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.rc-line b{white-space:nowrap}
+.rc-totals{border-top:1px dashed var(--line);padding-top:10px;display:grid;gap:7px}
+.rc-total{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:23px;padding-top:7px;border-top:1px solid var(--line)}
+.rc-payment{display:flex;justify-content:space-between;gap:8px;align-items:center;background:var(--soft);border-radius:10px;padding:10px;font-size:13px}
+#ma .p{background:var(--orange);color:#171717}
+@media print{.rc-head{border-color:#999}.rc-meta>div,.rc-payment{background:#f2f2f2!important;color:#111!important}}
+
 }
 @media(min-width:1700px){.in,main{max-width:1680px}.tiles{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.split{grid-template-columns:minmax(0,1fr) 470px}}
 @media print{body>*:not(#modal){display:none!important}#modal{position:static;background:none}#ma{display:none}}
@@ -273,8 +292,8 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clear
 function modal(body,acts){$('mb').innerHTML=body;$('ma').innerHTML='';acts.forEach(a=>{const b=document.createElement('button');b.textContent=a[0];b.className=a[1];b.onclick=()=>{if(!a[3])$('modal').hidden=true;a[2]&&a[2]()};$('ma').append(b)});$('modal').hidden=false}
 const ask=(msg,ok)=>new Promise(r=>modal('<p>'+H(msg)+'</p>',[['Cancel','g',()=>r(false)],[ok,'d',()=>r(true)]]));
 function showReceipt(o){const sh=db.settings.name||SHOP_NAME,tx=sh+'\nOrder #'+p3(o.number||0)+' · '+o.date+' '+(o.time||'')+'\n'+o.items.map(i=>i.qty+' × '+i.name+'  '+money(i.total)).join('\n')+(o.discount?'\nDiscount −'+money(o.discount):'')+(o.deliveryFee?'\nDelivery fee '+money(o.deliveryFee):'')+'\nTotal '+money(o.total)+' ('+(o.payment||'')+')';
-modal(`<div class="rc"><h3>${H(sh)}</h3><div class="mut">Order #${p3(o.number||0)} · ${H(o.date)} ${H(o.time||'')}</div>${o.items.map(i=>`<div class="between"><span>${H(i.qty)} × ${H(i.name)}</span><span>${money(i.total)}</span></div>`).join('')}${o.discount?`<div class="between mut"><span>Discount</span><span>−${money(o.discount)}</span></div>`:''}${o.deliveryFee?`<div class="between mut"><span>Delivery fee</span><span>${money(o.deliveryFee)}</span></div>`:''}<div class="between big"><span>Total</span><span>${money(o.total)}</span></div><div class="mut">${H(o.payment||'')}${o.type?' · '+H(o.type):''}${o.change?' · Change '+money(o.change):''}</div></div>`,
-[['Close','g'],['WhatsApp','p',()=>window.open('https://wa.me/?text='+encodeURIComponent(tx),'_blank'),1],...(window.claude?[]:[['Print','g',()=>window.print(),1]])])}
+modal(`<div class="rc"><div class="rc-head"><div class="rc-check">✓</div><div class="rc-status">ORDER COMPLETED</div><h3>${H(sh)}</h3><div class="mut">Your order has been saved successfully</div></div><div class="rc-meta"><div><small>ORDER NUMBER</small><b>#${p3(o.number||0)}</b></div><div><small>DATE & TIME</small><b>${H(o.date)} · ${H(o.time||'')}</b></div></div><div class="rc-items">${o.items.map(i=>`<div class="rc-line"><span><b>${H(i.qty)} × ${H(i.name)}</b><small>${money(i.price)} each</small></span><b>${money(i.total)}</b></div>`).join('')}</div><div class="rc-totals">${o.discount?`<div class="rc-line"><span>Discount</span><span>−${money(o.discount)}</span></div>`:''}${o.deliveryFee?`<div class="rc-line"><span>Delivery fee</span><span>${money(o.deliveryFee)}</span></div>`:''}<div class="rc-total"><span>TOTAL</span><span>${money(o.total)}</span></div></div><div class="rc-payment"><span>Payment: <b>${H(o.payment||'')}</b>${o.type?' · '+H(o.type):''}</span>${o.change?`<b>Change ${money(o.change)}</b>`:''}</div></div>`,
+[['New order','g'],['WhatsApp receipt','p',()=>window.open('https://wa.me/?text='+encodeURIComponent(tx),'_blank'),1],...(window.claude?[]:[['Print receipt','g',()=>window.print(),1]])])}
 function add(id){const p=db.products.find(x=>x.id===id);if(!p)return;(cart[id]??={productId:id,name:p.name,unit:p.unit,price:Number(p.price)||0,per:Number(p.per)||1,base:p.base||p.name,cost:p.cost==null||p.cost===''?null:Number(p.cost),recipe:snapRecipe(p),qty:0}).qty+=step(p.unit);renderTicket()}
 function chg(id,s){const c=cart[id];if(!c)return;c.qty+=s*step(c.unit);if(c.qty<=0)delete cart[id];renderTicket()}
 async function done(){const ls=lines();if(!ls.length)return toast('Add at least one product.');const t=r2(total()),r=Number($('rcv').value)||0;if(st.pay==='Cash'&&r&&r<t)return toast('Cash received is less than the total.');
