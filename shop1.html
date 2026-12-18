@@ -477,8 +477,8 @@ async function loadSOrders(){
  db.orders.filter(o=>!o.void&&o.date>=since&&!have.has(dk(o.id))).forEach(o=>rows.push({id:dk(o.id),number:o.number||0,date:o.date||'',time:o.time||'',type:o.type||'',note:o.note||'',items:(o.items||[]).map(i=>({name:i.name,qty:i.qty,unit:i.unit}))}));
  rows.sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')));
  notifyNewOrders(rows);
- const waiting=rows.filter(o=>statusFor(o.id)==='waiting').length,preparing=rows.filter(o=>statusFor(o.id)==='preparing').length,ready=rows.filter(o=>statusFor(o.id)==='ready').length;
- $('socount').textContent=rows.length+' orders · '+waiting+' waiting · '+preparing+' preparing · '+ready+' ready';
+ const waiting=rows.filter(o=>statusFor(o.id)==='waiting').length,preparing=rows.filter(o=>statusFor(o.id)==='preparing').length,readyCount=rows.filter(o=>statusFor(o.id)==='ready').length;
+ $('socount').textContent=rows.length+' orders · '+waiting+' waiting · '+preparing+' preparing · '+readyCount+' ready';
  const makeCard=o=>{
   const st=statusFor(o.id),label=st==='ready'?'READY':st==='preparing'?'PREPARING':'WAITING';
   const next=st==='waiting'?'preparing':st==='preparing'?'ready':'waiting';
