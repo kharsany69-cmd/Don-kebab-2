@@ -1,0 +1,18 @@
+{
+  "id": "./shop1.html",
+  "name": "Don Kebab · Shop 1",
+  "short_name": "Don Kebab 1",
+  "start_url": "./shop1.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EEF0EC",
+  "theme_color": "#E8590C",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
