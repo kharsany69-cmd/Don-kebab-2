@@ -1,7 +1,7 @@
 {
   "id": "./shop2.html",
-  "name": "Don Kebab · Shop 2",
-  "short_name": "Don Kebab 2",
+  "name": "Don Kebab Halal",
+  "short_name": "Don Kebab Halal",
   "start_url": "./shop2.html",
   "scope": "./",
   "display": "standalone",
